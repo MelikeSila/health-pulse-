@@ -1,0 +1,28 @@
+{
+  "name": "health-pulse",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Personal health & performance assistant connecting Yazio and Garmin Connect with scheduled and conditional notifications.",
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/desktop"
+  ],
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "build": "npm run build -w @health-pulse/core && npm run build -w @health-pulse/backend && npm run build -w @health-pulse/desktop",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "dev": "npm run dev -w @health-pulse/backend",
+    "start": "npm run start -w @health-pulse/backend",
+    "desktop:dev": "npm run dev -w @health-pulse/desktop",
+    "desktop:tauri": "npm run tauri dev -w @health-pulse/desktop",
+    "desktop:build": "npm run tauri build -w @health-pulse/desktop",
+    "clean": "npm run clean --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}
