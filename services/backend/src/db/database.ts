@@ -58,5 +58,55 @@ function migrate(db: DatabaseSync): void {
 
     CREATE INDEX IF NOT EXISTS idx_notifications_created ON notifications(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_summaries_date ON daily_summaries(date);
+
+    CREATE TABLE IF NOT EXISTS user_profile (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      name TEXT,
+      email TEXT,
+      avatar_url TEXT,
+      provider TEXT,
+      provider_subject TEXT,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS auth_sessions (
+      token TEXT PRIMARY KEY,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS coach_preferences (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      goals_json TEXT NOT NULL DEFAULT '[]',
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS coach_history (
+      id TEXT PRIMARY KEY,
+      goals_json TEXT NOT NULL,
+      mode TEXT NOT NULL,
+      advice TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS coach_messages (
+      id TEXT PRIMARY KEY,
+      role TEXT NOT NULL,
+      content TEXT NOT NULL,
+      mode TEXT,
+      provider TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_coach_messages_created ON coach_messages(created_at);
+
+    CREATE TABLE IF NOT EXISTS user_ai_keys (
+      owner TEXT NOT NULL,
+      provider TEXT NOT NULL,
+      encrypted_key TEXT NOT NULL,
+      model TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (owner, provider)
+    );
   `);
+  try { db.exec('ALTER TABLE coach_messages ADD COLUMN provider TEXT'); } catch {}
 }

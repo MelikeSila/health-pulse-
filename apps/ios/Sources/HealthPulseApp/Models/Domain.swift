@@ -88,6 +88,22 @@ struct MetricCatalog: Codable {
     let goalPairs: [GoalPair]
 }
 
+struct UserProfile: Codable {
+    let name: String?
+    let email: String?
+    let avatarUrl: String?
+    let provider: String?
+    let providerSubject: String?
+    let updatedAt: String?
+}
+
+struct MeResponse: Codable {
+    let signedIn: Bool
+    let profile: UserProfile?
+    let sessionValid: Bool
+    let googleConfigured: Bool
+}
+
 struct ProviderSetup: Codable {
     let providerId: String
     let displayName: String
@@ -237,4 +253,99 @@ struct NotificationRecord: Codable, Identifiable {
     let createdAt: String
     let sentAt: String?
     let error: String?
+}
+
+struct GoalOption: Codable, Identifiable {
+    let id: String
+    let label: String
+    let description: String
+}
+
+struct AIProviderStatus: Codable, Identifiable {
+    let provider: String
+    let label: String
+    let configured: Bool
+    let model: String
+    let defaultModel: String
+    let baseUrl: String
+    let keyPageUrl: String
+    let keyHint: String?
+    let updatedAt: String?
+    var id: String { provider }
+}
+
+struct AIProvidersResponse: Codable {
+    let providers: [AIProviderStatus]
+    let security: String
+}
+
+struct CoachGoalsResponse: Codable {
+    let goals: [GoalOption]
+    let selected: [String]
+    let providers: [AIProviderStatus]
+}
+
+struct GarminActivity: Codable, Identifiable {
+    let id: String
+    let name: String
+    let type: String
+    let startTime: String?
+    let durationSeconds: Double?
+    let distanceMeters: Double?
+    let calories: Double?
+    let avgHeartRate: Double?
+}
+
+struct GarminWorkout: Codable, Identifiable {
+    let id: String
+    let name: String
+    let type: String?
+    let description: String?
+}
+
+struct CoachContextResponse: Codable {
+    let garminConnected: Bool
+    let activities: [GarminActivity]
+    let workouts: [GarminWorkout]
+    let summary: DailySummary?
+    let goals: [String]
+    let providers: [AIProviderStatus]
+    let goalOptions: [GoalOption]
+}
+
+struct CoachAdviceRecord: Codable, Identifiable {
+    let id: String
+    let goals: [String]
+    let mode: String
+    let advice: String
+    let createdAt: String
+}
+
+struct CoachAdviceResponse: Codable {
+    let mode: String
+    let advice: String
+    let record: CoachAdviceRecord
+    let activityCount: Int
+    let workoutCount: Int
+    let garminConnected: Bool
+}
+
+struct CoachMessage: Codable, Identifiable {
+    let id: String
+    let role: String
+    let content: String
+    let mode: String?
+    let provider: String?
+    let createdAt: String
+}
+
+struct CoachChatResponse: Codable {
+    let userMessage: CoachMessage
+    let assistantMessage: CoachMessage
+    let mode: String
+    let provider: String
+    let model: String
+    let activityCount: Int
+    let workoutCount: Int
+    let garminConnected: Bool
 }

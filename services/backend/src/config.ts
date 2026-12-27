@@ -26,6 +26,9 @@ export interface AppConfig {
   encryptionKey: string;
   garminPersonalApiKey: string;
   garminPersonalBaseUrl: string;
+  googleClientId: string;
+  googleClientSecret: string;
+  googleRedirectUri: string;
   providers: {
     yazio: ProviderEndpointConfig;
     garmin: ProviderEndpointConfig;
@@ -73,6 +76,9 @@ export function loadConfig(): AppConfig {
     encryptionKey: process.env.TOKEN_ENCRYPTION_KEY ?? '',
     garminPersonalApiKey: process.env.GARMIN_PERSONAL_API_KEY ?? '',
     garminPersonalBaseUrl: process.env.GARMIN_PERSONAL_BASE_URL ?? 'https://personal.connectapi.garmin.com',
+    googleClientId: process.env.GOOGLE_CLIENT_ID ?? '',
+    googleClientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
+    googleRedirectUri: process.env.GOOGLE_REDIRECT_URI ?? `http://localhost:${process.env.PORT ?? 3000}/api/v1/auth/google/callback`,
     providers: {
       yazio: providerConfig('YAZIO', {
         authorizationUrl: '',

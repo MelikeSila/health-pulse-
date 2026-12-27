@@ -98,12 +98,16 @@ curl -s http://127.0.0.1:3000/api/v1/notifications
 - **iOS:** open `apps/ios` in Xcode (or `swift build` with an iOS SDK) and set the backend URL in Settings.
 - **Desktop:** `npm run desktop:dev` starts the Vite UI; `npm run tauri dev -w @health-pulse/desktop` launches the Tauri window (requires Rust).
 
+## AI Coach
+
+The Coach reads your **live Garmin Connect data** directly (account status, API key expiry, up to 100 activities, workout library, and daily metrics) and answers questions from those records — no canned replies. Add your own **Google Gemini (free)** or **OpenAI** API key in **Settings → AI Providers**; keys are encrypted at rest, masked in responses, sent only to the chosen provider's official endpoint, and never stored in `.env`.
+
 ## Security & sensitive data
 
 Health data and OAuth tokens are sensitive. See [docs/security.md](docs/security.md) before pushing to GitHub. Summary:
 
 - `.env`, `*.key`, `*.pem`, local SQLite DBs, Keychain/secret files and `.data/` are **gitignored**.
-- OAuth tokens are encrypted at rest (AES-256-GCM) before being written to SQLite; secrets are never logged or returned by API responses.
+- OAuth tokens and user-supplied AI keys are encrypted at rest (AES-256-GCM) before being written to SQLite; secrets are never logged or returned by API responses.
 - The iOS app stores its backend URL/token in the iOS Keychain.
 - Only `.env.example` with empty placeholders is committed.
 

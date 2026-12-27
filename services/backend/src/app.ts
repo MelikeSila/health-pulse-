@@ -10,6 +10,9 @@ import {
   NotificationRepository,
   RulesRepository,
 } from './db/repositories.js';
+import { ProfileRepository } from './db/profile.js';
+import { CoachRepository } from './db/coach.js';
+import { AIKeyRepository } from './db/ai-keys.js';
 import { openDatabase } from './db/database.js';
 import {
   InAppSink,
@@ -28,6 +31,9 @@ export function buildContext(config: AppConfig): AppContext {
   const summaries = new DailySummaryRepository(db);
   const rules = new RulesRepository(db);
   const notifications = new NotificationRepository(db);
+  const profile = new ProfileRepository(db);
+  const coach = new CoachRepository(db);
+  const aiKeys = new AIKeyRepository(db, cipher);
   const providers = new ProviderRegistry(config);
   const dispatcher = new NotificationDispatcher(
     new Map<NotificationChannel, NotificationSink>([
@@ -45,7 +51,7 @@ export function buildContext(config: AppConfig): AppContext {
     providers,
     dispatcher,
   });
-  return { config, cipher, accounts, summaries, rules, notifications, providers, dispatcher, scheduler };
+  return { config, cipher, accounts, summaries, rules, notifications, profile, coach, aiKeys, providers, dispatcher, scheduler };
 }
 
 export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
@@ -53,14 +59,21 @@ export async function buildApp(ctx: AppContext): Promise<FastifyInstance> {
 
   await app.register(cors, { origin: ctx.config.corsOrigins });
 
-  if (ctx.config.apiToken) {
-    app.addHook('onRequest', async (request, reply) => {
-      const auth = request.headers.authorization;
-      if (auth !== `Bearer ${ctx.config.apiToken}`) {
-        return reply.code(401).send({ error: 'UNAUTHORIZED' });
-      }
-    });
-  }
+  app.addHook('onRequest', async (request, reply) => {
+    const url = request.raw.url ?? '';
+    if (url.startsWith('/api/v1/auth/google/callback') || url.startsWith('/api/v1/auth/google/complete') || url.startsWith('/api/v1/health')) return;
+    const auth = request.headers.authorization;
+    const token = auth?.startsWith('Bearer ') ? auth.slice('Bearer '.length) : '';
+    if (ctx.config.apiToken) {
+      if (token === ctx.config.apiToken) return;
+      if (token && ctx.profile.hasSession(token)) return;
+      return reply.code(401).send({ error: 'UNAUTHORIZED' });
+    }
+    // No static API token configured: allow local access; if a session token is sent, validate it.
+    if (token && !ctx.profile.hasSession(token)) {
+      return reply.code(401).send({ error: 'UNAUTHORIZED' });
+    }
+  });
 
   app.setErrorHandler((error: FastifyError, _request, reply) => {
     if (error instanceof DomainError) {

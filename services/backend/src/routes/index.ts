@@ -6,6 +6,9 @@ import type { AppContext } from '../context.js';
 import { createRuleSchema, updateRuleSchema } from './schemas.js';
 import { z } from 'zod';
 import { installStarterRules } from '../starter-rules.js';
+import { registerAuthRoutes } from './auth.js';
+import { registerCoachRoutes } from './coach.js';
+import { registerAIKeyRoutes } from './ai-keys.js';
 
 const GARMIN_PERSONAL_SETUP_STEPS = [
   'Log in to your Garmin Connect Web account at connect.garmin.com.',
@@ -18,6 +21,9 @@ const GARMIN_PERSONAL_SETUP_NOTE =
   'Treat this key like a password. You can revoke it any time by deleting it in Garmin Connect Web.';
 
 export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Promise<void> {
+  await registerAuthRoutes(app, ctx);
+  await registerCoachRoutes(app, ctx);
+  await registerAIKeyRoutes(app, ctx);
   app.get('/api/v1/health', async () => ({
     status: 'ok',
     time: new Date().toISOString(),

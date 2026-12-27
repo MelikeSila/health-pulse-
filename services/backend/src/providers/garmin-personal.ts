@@ -63,6 +63,32 @@ async function getJson(baseUrl: string, path: string, accessToken: string): Prom
   return JSON.parse(text) as unknown;
 }
 
+export interface GarminActivity {
+  id: string;
+  name: string;
+  type: string;
+  startTime?: string;
+  durationSeconds?: number;
+  distanceMeters?: number;
+  calories?: number;
+  avgHeartRate?: number;
+}
+
+export interface GarminWorkout {
+  id: string;
+  name: string;
+  type?: string;
+  description?: string;
+}
+
+function textOf(obj: Record<string, unknown>, keys: string[]): string | undefined {
+  for (const key of keys) {
+    const value = obj[key];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return undefined;
+}
+
 export class GarminPersonalApiProvider implements HealthDataProvider {
   readonly id = 'garmin';
   readonly displayName = 'Garmin Connect (Personal API)';
@@ -177,5 +203,43 @@ export class GarminPersonalApiProvider implements HealthDataProvider {
     }
 
     return { date, timezone, metrics, sources: [this.id] };
+  }
+
+  async fetchActivities(tokens: OAuthTokens, limit = 50): Promise<GarminActivity[]> {
+    const paths = [
+      `/activitylist-service/activities/search/activities?start=0&limit=${limit}`,
+      `/activity-service/activity/activities?start=0&limit=${limit}`,
+    ];
+    for (const path of paths) {
+      const raw = await getJson(this.baseUrl, path, tokens.accessToken);
+      if (!Array.isArray(raw)) continue;
+      return raw.filter(isRecord).map((a, index): GarminActivity => {
+        const activityType = isRecord(a['activityType']) ? a['activityType'] : {};
+        const typeKey = textOf(activityType, ['typeKey', 'parentTypeId', 'name']) ?? 'unknown';
+        const typeName = textOf(activityType, ['typeName', 'name']) ?? typeKey;
+        return {
+          id: String(a['activityId'] ?? a['id'] ?? index),
+          name: textOf(a, ['activityName', 'name']) ?? typeName,
+          type: typeName,
+          startTime: textOf(a, ['startTimeLocal', 'startTimeGMT', 'startTime']),
+          durationSeconds: firstNum(a, ['duration', 'elapsedDuration', 'movingDuration']),
+          distanceMeters: firstNum(a, ['distance', 'totalDistance']),
+          calories: firstNum(a, ['calories', 'activeKilocalories']),
+          avgHeartRate: firstNum(a, ['averageHR', 'avgHeartRate']),
+        };
+      });
+    }
+    return [];
+  }
+
+  async fetchWorkouts(tokens: OAuthTokens): Promise<GarminWorkout[]> {
+    const raw = await getJson(this.baseUrl, '/workout-service/workouts', tokens.accessToken);
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(isRecord).map((w, index): GarminWorkout => ({
+      id: String(w['workoutId'] ?? w['id'] ?? index),
+      name: textOf(w, ['workoutName', 'name', 'title']) ?? 'Workout',
+      type: textOf(w, ['type', 'category', 'sportType']),
+      description: textOf(w, ['description', 'notes']),
+    }));
   }
 }

@@ -11,6 +11,7 @@ This repository is intended to be uploaded to GitHub. Health metrics and OAuth t
   - build artifacts, Xcode user state (`xcuserdata/`), `node_modules/`, `target/`
 - **Only `.env.example`** is committed, with empty placeholders.
 - **OAuth tokens at rest:** `TokenCipher` uses AES-256-GCM with a key derived from `TOKEN_ENCRYPTION_KEY` (scrypt) or a locally generated `.data/.master.key` (mode `0600`, gitignored). Tokens are never returned in API responses or written to logs.
+- **Bring-your-own AI keys:** Gemini/OpenAI keys are entered in the app (Settings → AI Providers), encrypted with the same `TokenCipher`, stored per owner in `user_ai_keys`, never returned in API responses (only a masked hint such as `AIza••••5678`), and sent only to fixed allowlisted provider endpoints (`generativelanguage.googleapis.com`, `api.openai.com`). There is no AI key in `.env` and no canned fallback answers; each key stays under the user's own control and can be removed at any time (`DELETE /api/v1/settings/ai-providers/:provider`). Garmin tokens/API keys are never included in AI prompts.
 - **iOS client config:** backend URL and optional API token are stored in the iOS Keychain (`KeychainStore.swift`), never in `UserDefaults` or source code.
 
 ## Before pushing to GitHub

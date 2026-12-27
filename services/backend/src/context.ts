@@ -9,6 +9,9 @@ import type {
 import type { NotificationDispatcher } from './notifications/dispatcher.js';
 import type { ProviderRegistry } from './providers/registry.js';
 import type { SchedulerEngine } from './scheduler/engine.js';
+import type { ProfileRepository } from './db/profile.js';
+import type { CoachRepository } from './db/coach.js';
+import type { AIKeyRepository } from './db/ai-keys.js';
 
 export interface AppContext {
   config: AppConfig;
@@ -17,6 +20,9 @@ export interface AppContext {
   summaries: DailySummaryRepository;
   rules: RulesRepository;
   notifications: NotificationRepository;
+  profile: ProfileRepository;
+  coach: CoachRepository;
+  aiKeys: AIKeyRepository;
   providers: ProviderRegistry;
   dispatcher: NotificationDispatcher;
   scheduler: SchedulerEngine;
